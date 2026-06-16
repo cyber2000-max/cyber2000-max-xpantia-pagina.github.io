@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xpantia - Acceso</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0f2610 0%, #1a3d1a 50%, #0f2610 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decoración de fondo */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(200,168,75,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139,26,26,0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .stripe-top, .stripe-bottom {
+            position: fixed;
+            left: 0; right: 0;
+            height: 6px;
+            background: repeating-linear-gradient(
+                90deg,
+                #c8a84b 0px, #c8a84b 22px,
+                #8b1a1a 22px, #8b1a1a 44px,
+                #1a5c1a 44px, #1a5c1a 66px
+            );
+            z-index: 10;
+        }
+        .stripe-top { top: 0; }
+        .stripe-bottom { bottom: 0; }
+
+        .card {
+            background: #faf6ee;
+            border-radius: 20px;
+            padding: 2.5rem 2rem 2rem;
+            width: 100%;
+            max-width: 390px;
+            border: 2px solid #c8a84b;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.35), 0 0 0 1px rgba(200,168,75,0.2);
+            position: relative;
+        }
+
+        /* Esquinas decorativas */
+        .card::before, .card::after {
+            content: '✦';
+            position: absolute;
+            color: #c8a84b;
+            font-size: 14px;
+            opacity: 0.6;
+        }
+        .card::before { top: 12px; left: 16px; }
+        .card::after  { bottom: 12px; right: 16px; }
+
+        /* Logo */
+        .logo-area {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .logo-svg {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 0.75rem;
+            display: block;
+        }
+        .brand-name {
+            font-size: 30px;
+            font-weight: 700;
+            color: #1a3d1a;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+        .brand-sub {
+            font-size: 11px;
+            color: #8b6914;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Divisor */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 1.25rem 0 1.5rem;
+        }
+        .divider-line { flex: 1; height: 1px; background: #c8a84b; opacity: 0.5; }
+        .divider-text {
+            font-size: 10px;
+            color: #8b6914;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* Formulario */
+        .form-group { margin-bottom: 1.1rem; }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #3a2e1a;
+            margin-bottom: 6px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .input-wrap { position: relative; }
+
+        .form-input {
+            width: 100%;
+            padding: 11px 14px 11px 40px;
+            border: 1.5px solid #c8a84b;
+            border-radius: 10px;
+            background: #fffdf7;
+            color: #1a1a1a;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+        .form-input:focus {
+            border-color: #1a3d1a;
+            box-shadow: 0 0 0 3px rgba(26,61,26,0.1);
+        }
+        .form-input.input-error {
+            border-color: #c0392b;
+            box-shadow: 0 0 0 3px rgba(192,57,43,0.1);
+        }
+        .form-input::placeholder { color: #bbb; }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8b6914;
+            font-size: 17px;
+            pointer-events: none;
+        }
+
+        .toggle-pwd {
+            position: absolute;
+            right: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #8b6914;
+            font-size: 17px;
+            padding: 2px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+        }
+        .toggle-pwd:hover { color: #1a3d1a; }
+
+        .field-error {
+            font-size: 12px;
+            color: #c0392b;
+            margin-top: 4px;
+            display: none;
+        }
+        .field-error.visible { display: block; }
+
+        .forgot {
+            text-align: right;
+            margin-top: 5px;
+        }
+        .forgot a {
+            font-size: 12px;
+            color: #8b6914;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .forgot a:hover { color: #1a3d1a; text-decoration: underline; }
+
+        /* Botón */
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            background: #1a3d1a;
+            color: #f5f0e8;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 1.25rem;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-login:hover {
+            background: #2d5a2d;
+            box-shadow: 0 4px 16px rgba(26,61,26,0.3);
+        }
+        .btn-login:active { transform: scale(0.98); }
+        .btn-login:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(245,240,232,0.3);
+            border-top-color: #f5f0e8;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: none;
+        }
+        .btn-login.loading .spinner { display: block; }
+        .btn-login.loading .btn-text { opacity: 0.7; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Mensaje global */
+        .msg {
+            margin-top: 1rem;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+        }
+        .msg.error {
+            background: #fde8e8;
+            color: #8b1a1a;
+            border: 1px solid #e8a0a0;
+            display: block;
+        }
+        .msg.success {
+            background: #e8f5e8;
+            color: #1a5c1a;
+            border: 1px solid #a0c8a0;
+            display: block;
+        }
+
+        .register {
+            text-align: center;
+            margin-top: 1.25rem;
+            font-size: 13px;
+            color: #6b5a3a;
+        }
+        .register a {
+            color: #1a3d1a;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .register a:hover { text-decoration: underline; }
+
+        @media (max-width: 420px) {
+            body { padding: 1rem; }
+            .card { padding: 2rem 1.25rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stripe-top"></div>
+    <div class="stripe-bottom"></div>
+
+    <div class="card">
+        <div class="logo-area">
+            <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="30" fill="#1a3d1a" stroke="#c8a84b" stroke-width="2.5"/>
+                <text x="32" y="22" text-anchor="middle" font-size="7.5" fill="#c8a84b" font-family="Georgia,serif" font-weight="700" letter-spacing="1">RESTAURANTE</text>
+                <text x="32" y="38" text-anchor="middle" font-size="16" fill="#f5f0e8" font-family="Georgia,serif" font-weight="700" letter-spacing="2">BAR</text>
+                <path d="M14 46 Q32 42 50 46" stroke="#c8a84b" stroke-width="1.5" fill="none"/>
+            </svg>
+            <div class="brand-name">Xpantia</div>
+            <div class="brand-sub">Restaurante Bar</div>
+        </div>
+
+        <div class="divider">
+            <div class="divider-line"></div>
+            <div class="divider-text">Acceso clientes</div>
+            <div class="divider-line"></div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="email">Correo electrónico</label>
+            <div class="input-wrap">
+                <i class="ti ti-mail input-icon"></i>
+                <input
+                    type="email"
+                    class="form-input"
+                    id="email"
+                    placeholder="tu@correo.com"
+                    autocomplete="email"
+                    oninput="clearFieldError('email')"
+                >
+            </div>
+            <div class="field-error" id="email-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Contraseña</label>
+            <div class="input-wrap">
+                <i class="ti ti-lock input-icon"></i>
+                <input
+                    type="password"
+                    class="form-input"
+                    id="password"
+                    placeholder="••••••••"
+                    autocomplete="current-password"
+                    oninput="clearFieldError('password')"
+                    onkeydown="if(event.key==='Enter') handleLogin()"
+                >
+                <button class="toggle-pwd" onclick="togglePwd()" type="button" aria-label="Mostrar contraseña">
+                    <i class="ti ti-eye" id="eye-icon"></i>
+                </button>
+            </div>
+            <div class="field-error" id="password-error"></div>
+            <div class="forgot"><a href="#">¿Olvidaste tu contraseña?</a></div>
+        </div>
+
+        <button class="btn-login" id="btn-login" onclick="handleLogin()">
+            <div class="spinner" id="spinner"></div>
+            <span class="btn-text">Iniciar sesión</span>
+        </button>
+
+        <div class="msg" id="msg"></div>
+
+        <p class="register">¿No tienes cuenta? <a href="#">Regístrate aquí</a></p>
+    </div>
+
+    <script>
+        function togglePwd() {
+            const inp = document.getElementById('password');
+            const icon = document.getElementById('eye-icon');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'ti ti-eye-off';
+            } else {
+                inp.type = 'password';
+                icon.className = 'ti ti-eye';
+            }
+        }
+
+        function showFieldError(fieldId, message) {
+            const input = document.getElementById(fieldId);
+            const error = document.getElementById(fieldId + '-error');
+            input.classList.add('input-error');
+            error.textContent = message;
+            error.classList.add('visible');
+        }
+
+        function clearFieldError(fieldId) {
+            const input = document.getElementById(fieldId);
+            const error = document.getElementById(fieldId + '-error');
+            input.classList.remove('input-error');
+            error.classList.remove('visible');
+            // Limpiar también el mensaje general
+            const msg = document.getElementById('msg');
+            msg.className = 'msg';
+            msg.textContent = '';
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('email').value.trim();
+            const pass = document.getElementById('password').value;
+            const msg = document.getElementById('msg');
+            const btn = document.getElementById('btn-login');
+
+            // Limpiar errores previos
+            clearFieldError('email');
+            clearFieldError('password');
+            msg.className = 'msg';
+            msg.textContent = '';
+
+            let hasError = false;
+
+            if (!email) {
+                showFieldError('email', 'Ingresa tu correo electrónico.');
+                hasError = true;
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showFieldError('email', 'El formato del correo no es válido.');
+                hasError = true;
+            }
+
+            if (!pass) {
+                showFieldError('password', 'Ingresa tu contraseña.');
+                hasError = true;
+            } else if (pass.length < 6) {
+                showFieldError('password', 'La contraseña debe tener al menos 6 caracteres.');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // Simular carga y redirigir
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                sessionStorage.setItem('usuario', email);
+                window.location.href = 'principal.html';
+            }, 800);
+        }
+    </script>
+</body>
+</html>
